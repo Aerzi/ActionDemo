@@ -1,32 +1,24 @@
-# React + TypeScript + Vite
+# ActionDemo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+WPS AIPPT 首页交互 Demo — 基于 React + Vite + TipTap，还原 AIPPT 首页布局与 KDesign 设计 token。
 
-Currently, two official plugins are available:
+## 功能
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 富文本输入（加粗、斜体、列表）
+- 文件附件药丸、上传文档下拉
+- 风格切换（专业 / 创意 / 经典）
+- 模板选择与输入区联动
+- 可复用 `design-system`（KDesign tokens + 基础组件）
 
-## React Compiler
+## 开发
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## 构建
+
+```bash
+npm run build
+```
