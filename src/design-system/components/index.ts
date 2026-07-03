@@ -1,6 +1,9 @@
 export { Button } from './Button'
 export type { ButtonProps, ButtonVariant } from './Button'
 
+export { UploadFileButton } from './UploadFileButton'
+export type { UploadFileButtonProps } from './UploadFileButton'
+
 export { Card } from './Card'
 export type { CardProps } from './Card'
 

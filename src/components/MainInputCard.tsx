@@ -1,11 +1,11 @@
 import { useRef } from 'react'
-import { ChevronUp } from 'lucide-react'
 import {
   Button,
   Card,
   DropdownMenu,
   FileChip,
   SegmentedControl,
+  UploadFileButton,
 } from '../design-system'
 import { RichTextEditor } from './RichTextEditor'
 import { CloudFileIcon, LocalFileIcon } from './icons'
@@ -37,7 +37,7 @@ export function MainInputCard() {
   }
 
   return (
-    <Card elevated className="w-full px-6 pb-5 pt-5">
+    <Card className="kd-card--input w-full">
       <input
         ref={fileInputRef}
         type="file"
@@ -46,7 +46,7 @@ export function MainInputCard() {
         onChange={handleFileSelect}
       />
 
-      <div className="min-h-[108px]">
+      <div className="kd-input-card__body">
         {attachedFiles.length > 0 && (
           <div className="mb-3 flex flex-wrap gap-2">
             {attachedFiles.map((file) => (
@@ -63,12 +63,12 @@ export function MainInputCard() {
 
         <RichTextEditor
           placeholder={inputPlaceholder}
-          onChange={(_html, text) => setEditorText(text)}
+          onChange={setEditorText}
         />
       </div>
 
-      <div className="mt-4 flex items-center justify-between">
-        <div className="flex items-center gap-5">
+      <div className="kd-input-card__toolbar">
+        <div className="kd-input-card__toolbar-left">
           <DropdownMenu
             items={[
               {
@@ -85,18 +85,7 @@ export function MainInputCard() {
               },
             ]}
             trigger={({ isOpen, toggle }) => (
-              <Button variant="pill" onClick={toggle} aria-expanded={isOpen}>
-                <span style={{ fontSize: 15, lineHeight: 1 }}>+</span>
-                <span>上传文档</span>
-                <ChevronUp
-                  size={14}
-                  style={{
-                    color: 'var(--kd-color-icon-tertiary)',
-                    transform: isOpen ? undefined : 'rotate(180deg)',
-                    transition: 'var(--kd-all-transition)',
-                  }}
-                />
-              </Button>
+              <UploadFileButton isOpen={isOpen} onClick={toggle} />
             )}
           />
 

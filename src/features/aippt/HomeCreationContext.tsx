@@ -9,7 +9,6 @@ import {
 import { TEMPLATES } from '../../data/templates'
 import {
   removeTemplateAttachment,
-  templateToAttachment,
   upsertTemplateAttachment,
 } from './templateAttachment'
 import {
@@ -18,24 +17,6 @@ import {
   type AttachedFile,
   type StyleMode,
 } from './types'
-
-const DEFAULT_TEMPLATE_ID = 't1'
-
-const DEMO_UPLOAD_FILES: AttachedFile[] = [
-  {
-    id: 'demo-sql',
-    name: 'Result_分时段跑数.sql',
-    size: 12954,
-    kind: 'sql',
-    source: 'upload',
-  },
-]
-
-function buildInitialFiles(): AttachedFile[] {
-  const defaultTemplate = TEMPLATES.find((t) => t.id === DEFAULT_TEMPLATE_ID)
-  if (!defaultTemplate) return DEMO_UPLOAD_FILES
-  return [templateToAttachment(defaultTemplate), ...DEMO_UPLOAD_FILES]
-}
 
 interface HomeCreationContextValue {
   selectedTemplateId: string | null
@@ -57,10 +38,8 @@ interface HomeCreationContextValue {
 const HomeCreationContext = createContext<HomeCreationContextValue | null>(null)
 
 export function HomeCreationProvider({ children }: { children: ReactNode }) {
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(
-    DEFAULT_TEMPLATE_ID,
-  )
-  const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>(buildInitialFiles)
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null)
+  const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>([])
   const [styleMode, setStyleMode] = useState<StyleMode>('professional')
   const [editorText, setEditorText] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)

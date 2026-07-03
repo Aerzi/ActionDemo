@@ -1,4 +1,4 @@
-import { Button, type ButtonVariant } from '../Button'
+import { cn } from '../../utils/cn'
 
 export interface SegmentedOption<T extends string> {
   value: T
@@ -19,20 +19,23 @@ export function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>) {
   return (
-    <div className={className} role="radiogroup">
+    <div className={cn('kd-segmented', className)} role="radiogroup">
       {options.map((opt) => {
         const active = value === opt.value
-        const variant: ButtonVariant = active ? 'segment-active' : 'segment'
         return (
-          <Button
+          <button
             key={opt.value}
-            variant={variant}
+            type="button"
             role="radio"
             aria-checked={active}
+            className={cn(
+              'kd-segmented__item',
+              active && 'kd-segmented__item--active',
+            )}
             onClick={() => onChange(opt.value)}
           >
             {opt.label}
-          </Button>
+          </button>
         )
       })}
     </div>

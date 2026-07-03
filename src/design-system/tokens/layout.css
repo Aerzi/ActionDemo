@@ -33,4 +33,25 @@
   --kd-file-chip-padding-x: 12px;
   --kd-file-chip-radius: 14px;
   --kd-file-chip-icon-size: 32px;
+
+  /* Outline editor accents */
+  --kd-outline-heading-color: rgba(var(--kd-color-teal-7), 1);
+  --kd-outline-syntax-color: rgba(var(--kd-color-gray-6), 1);
+  --kd-outline-blockquote-mark-color: rgba(var(--kd-color-gray-5), 1);
+  --kd-outline-code-color: rgba(var(--kd-color-gray-9), 1);
+  --kd-outline-code-bg: rgba(var(--kd-color-gray-10), 0.06);
+  --kd-outline-code-block-bg: rgba(var(--kd-color-gray-10), 0.04);
+
+  /* Main input card */
+  --kd-input-card-radius: 20px;
+  --kd-input-card-border: rgba(13, 13, 13, 0.06);
+  --kd-input-card-shadow:
+    0 1px 2px rgba(13, 13, 13, 0.04),
+    0 4px 16px rgba(13, 13, 13, 0.04),
+    0 12px 32px rgba(13, 13, 13, 0.03);
+  --kd-input-card-padding-x: 28px;
+  --kd-input-card-padding-y: 24px;
+
+  /* Segmented control */
+  --kd-segmented-border: rgba(13, 13, 13, 0.06);
 }

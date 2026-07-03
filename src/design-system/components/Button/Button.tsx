@@ -3,6 +3,7 @@ import { cn } from '../../utils/cn'
 
 export type ButtonVariant =
   | 'primary'
+  | 'secondary'
   | 'pill'
   | 'ghost'
   | 'filter'
@@ -12,6 +13,7 @@ export type ButtonVariant =
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   primary: 'kd-btn--primary',
+  secondary: 'kd-btn--secondary',
   pill: 'kd-btn--pill',
   ghost: 'kd-btn--ghost',
   filter: 'kd-btn--filter',
