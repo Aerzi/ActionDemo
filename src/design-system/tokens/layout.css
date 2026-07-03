@@ -1,0 +1,36 @@
+/**
+ * AIPPT page layout tokens — sourced from aippt.wps.cn.
+ */
+:root {
+  --spacing-0: 0px;
+  --spacing-10: 6px;
+  --spacing-20: 10px;
+  --spacing-30: 16px;
+  --spacing-40: 26px;
+  --spacing-50: 41px;
+
+  --height-topbar: 40px;
+  --height-header: 74px;
+  --header-height: 108px;
+  --height-footer: 76px;
+
+  --width-aside: 240px;
+  --width-main: 822px;
+  --input-width-main: 780px;
+  --home-recommend-width: 1252px;
+  --home-agent-recommend-width: 1252px;
+  --select-template-width: 1254px;
+  --suggest-template-width: 1254px;
+  --ai-select-template-width: 1080px;
+  --width-scrollbar: 10px;
+
+  --footer-tool-z-index: 15;
+
+  /* File chip (AIPPT attachment pill) */
+  --kd-file-chip-width: 210px;
+  --kd-file-chip-height: 52px;
+  --kd-file-chip-gap: 8px;
+  --kd-file-chip-padding-x: 12px;
+  --kd-file-chip-radius: 14px;
+  --kd-file-chip-icon-size: 32px;
+}

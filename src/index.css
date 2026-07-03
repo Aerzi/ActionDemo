@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "./design-system/tokens/index.css";
+@import "./design-system/styles/components.css";
+
+@theme inline {
+  --font-sans: var(--kd-font-family);
+}

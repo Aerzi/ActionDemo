@@ -1,0 +1,36 @@
+:root {
+  --kd-box-shadow-extra-small: 0 0 0 1px rgba(var(--kd-color-gray-10), 0.1),
+    0 1px 0 rgba(var(--kd-color-gray-10), 0.14);
+  --kd-box-shadow-small: 0 1px 4px rgba(var(--kd-color-gray-10), 0.1);
+  --kd-box-shadow-middle: 0 1px 4px rgba(var(--kd-color-gray-10), 0.14);
+  --kd-box-shadow-large: 0 12px 32px rgba(var(--kd-color-gray-10), 0.08);
+  --kd-box-shadow-extra-large: 0 32px 48px rgba(var(--kd-color-gray-10), 0.2);
+  --kd-box-shadow-glow: 0 0 4px rgba(var(--kd-color-blue-6), 1);
+
+  --kd-border-radius-none: 0;
+  --kd-border-radius-extra-small: 2px;
+  --kd-border-radius-small: 4px;
+  --kd-border-radius-middle: 6px;
+  --kd-border-radius-large: 8px;
+  --kd-border-radius-extra-large: 12px;
+  --kd-border-radius-circle: 999px;
+
+  --kd-all-transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+  --kd-fade-transition: opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  --kd-fade-linear-transition: opacity 0.2s linear;
+  --kd-md-fade-transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1) 0.1s,
+    opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1) 0.1s;
+  --kd-border-transition-base: border-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+  --kd-color-transition-base: color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  --kd-z-index-invisible: -100;
+  --kd-z-index-default: 1;
+  --kd-z-index-float: 10;
+  --kd-z-index-mask: 999;
+  --kd-z-index-dialog: 1000;
+  --kd-z-index-reminder: 1020;
+  --kd-z-index-popover: 1030;
+  --kd-z-index-popupmenu: 1040;
+  --kd-z-index-tip: 1050;
+  --kd-z-index-Island: 998;
+}

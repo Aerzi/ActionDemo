@@ -1,0 +1,35 @@
+:root {
+  --kd-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', 'PingFang SC', 'Noto Sans', 'Noto Sans CJK SC',
+    'Microsoft YaHei', '微软雅黑', sans-serif;
+
+  --kd-font-size-extra-small: 10px;
+  --kd-font-size-small: 12px;
+  --kd-font-size-sub-base: 13px;
+  --kd-font-size-base: 14px;
+  --kd-font-size-middle: 16px;
+  --kd-font-size-large: 18px;
+  --kd-font-size-extra-large: 20px;
+  --kd-font-size-xx-large: 24px;
+  --kd-font-size-xxx-large: 28px;
+
+  --kd-font-weight-regular: 400;
+  --kd-font-weight-bold: 600;
+
+  --kd-font-line-height-extra-small: calc(var(--kd-font-size-extra-small) + 8px);
+  --kd-font-line-height-small: calc(var(--kd-font-size-small) + 8px);
+  --kd-font-line-height-base: calc(var(--kd-font-size-base) + 8px);
+  --kd-font-line-height-middle: calc(var(--kd-font-size-middle) + 8px);
+  --kd-font-line-height-large: calc(var(--kd-font-size-large) + 12px);
+  --kd-font-line-height-extra-large: calc(var(--kd-font-size-extra-large) + 12px);
+  --kd-font-line-height-xx-large: calc(var(--kd-font-size-xx-large) + 12px);
+  --kd-font-line-height-xxx-large: calc(var(--kd-font-size-xxx-large) + 12px);
+  --kd-font-line-height-reset: 1;
+  --kd-font-line-height-text: 1.625;
+
+  --lx-text-font-size-base: 16px;
+  --lx-control-font-size-base: 13px;
+  --lx-input-font-size-base: 15px;
+  --lx-table-font-size-base: 14px;
+  --lx-md-color-text-base: rgba(var(--kd-color-gray-10), 1);
+}

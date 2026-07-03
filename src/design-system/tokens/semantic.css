@@ -1,0 +1,148 @@
+/**
+ * KDesign semantic tokens — text, fill, line, state, feedback.
+ */
+:root {
+  --kd-color-public-normal: rgba(var(--kd-color-blue-6), 1);
+  --kd-color-public-hover: rgba(var(--kd-color-blue-5), 1);
+  --kd-color-public-pressed: rgba(var(--kd-color-blue-7), 1);
+  --kd-color-public-light: rgba(var(--kd-color-blue-1), 1);
+
+  --kd-color-brand-normal: rgba(var(--kd-color-brand-6), 1);
+  --kd-color-brand-hover: rgba(var(--kd-color-brand-5), 1);
+  --kd-color-brand-pressed: rgba(var(--kd-color-brand-7), 1);
+  --kd-color-brand-light: rgba(var(--kd-color-brand-1), 1);
+
+  --kd-color-ai-normal: rgba(131, 80, 242, 1);
+  --kd-color-ai-hover: rgba(156, 117, 240, 1);
+  --kd-color-ai-pressed: rgba(104, 42, 239, 1);
+  --kd-color-ai-light: rgba(244, 239, 253, 1);
+  --kd-color-ai-light-gradient: linear-gradient(90deg, #ede1fd 0%, #e0d4fa 100%);
+
+  --kd-color-text-primary: rgba(var(--kd-color-gray-10), 1);
+  --kd-color-text-secondary: rgba(var(--kd-color-gray-7), 1);
+  --kd-color-text-tertiary: rgba(var(--kd-color-gray-6), 1);
+  --kd-color-text-public: rgba(var(--kd-color-blue-7), 1);
+  --kd-color-text-white: rgba(var(--kd-color-white), 1);
+  --kd-color-text-brand: rgba(var(--kd-color-brand-7), 1);
+  --kd-color-text-ai: rgba(104, 42, 239, 1);
+  --kd-color-text-success: rgba(var(--kd-color-green-7), 1);
+  --kd-color-text-info: rgba(var(--kd-color-blue-7), 1);
+  --kd-color-text-error: rgba(var(--kd-color-red-7), 1);
+  --kd-color-text-warning: rgba(var(--kd-color-orange-7), 1);
+  --kd-color-text-highlight: rgba(var(--kd-color-yellow-7), 1);
+  --kd-color-text-disable: rgba(var(--kd-color-gray-10), 0.27);
+
+  --kd-color-icon-primary: rgba(var(--kd-color-gray-9), 1);
+  --kd-color-icon-secondary: rgba(var(--kd-color-gray-7), 1);
+  --kd-color-icon-tertiary: rgba(var(--kd-color-gray-5), 1);
+  --kd-color-icon-quaternary: rgba(var(--kd-color-gray-3), 1);
+  --kd-color-icon-public: rgba(var(--kd-color-blue-7), 1);
+  --kd-color-icon-white: rgba(var(--kd-color-white), 1);
+  --kd-color-icon-brand: rgba(var(--kd-color-brand-7), 1);
+  --kd-color-icon-ai: rgba(104, 42, 239, 1);
+  --kd-color-icon-success: rgba(var(--kd-color-green-6), 1);
+  --kd-color-icon-info: rgba(var(--kd-color-blue-6), 1);
+  --kd-color-icon-error: rgba(var(--kd-color-red-6), 1);
+  --kd-color-icon-warning: rgba(var(--kd-color-orange-6), 1);
+  --kd-color-icon-highlight: rgba(var(--kd-color-yellow-6), 1);
+  --kd-color-icon-blue-primary: rgba(31, 105, 224, 1);
+  --kd-color-icon-blue-quaternary: rgba(214, 230, 255, 1);
+  --kd-color-icon-green-primary: rgba(32, 128, 78, 1);
+  --kd-color-icon-green-quaternary: rgba(206, 243, 228, 1);
+  --kd-color-icon-orange-primary: rgba(225, 105, 28, 1);
+  --kd-color-icon-orange-quaternary: rgba(253, 224, 206, 1);
+  --kd-color-icon-red-primary: rgba(216, 54, 66, 1);
+  --kd-color-icon-red-quaternary: rgba(253, 222, 224, 1);
+
+  --kd-color-state-normal: rgba(var(--kd-color-gray-10), 0);
+  --kd-color-state-hover: rgba(var(--kd-color-gray-10), 0.06);
+  --kd-color-state-pressed: rgba(var(--kd-color-gray-10), 0.1);
+  --kd-color-state-pressed-public: rgba(var(--kd-color-blue-6), 0.1);
+  --kd-color-state-pressed-brand: rgba(var(--kd-color-brand-6), 0.1);
+  --kd-color-state-pressed-ai: rgba(131, 80, 242, 0.1);
+
+  --kd-color-background-top: rgba(var(--kd-color-white), 1);
+  --kd-color-background-middle: rgba(var(--kd-color-white), 1);
+  --kd-color-background-bottom: rgba(var(--kd-color-white), 1);
+  --kd-color-background-group: rgba(250, 250, 250, 1);
+  --kd-color-background-plate: rgba(var(--kd-color-gray-1), 1);
+  --kd-color-background-base: rgba(var(--kd-color-gray-2), 1);
+  --kd-color-background-frame: rgba(var(--kd-color-gray-3), 1);
+  --kd-color-background-ai: rgba(246, 249, 255, 1);
+  --kd-color-background-aside: #f1f2f5;
+  --kd-color-background-usermsg: linear-gradient(90deg, #efe1fd 0%, #e0d4fa 100%);
+
+  --kd-color-line-heavy: rgba(var(--kd-color-gray-10), 0.48);
+  --kd-color-line-medium: rgba(var(--kd-color-gray-10), 0.24);
+  --kd-color-line-regular: rgba(var(--kd-color-gray-10), 0.12);
+  --kd-color-line-light: rgba(var(--kd-color-gray-10), 0.06);
+  --kd-color-line-public: rgba(var(--kd-color-blue-7), 1);
+  --kd-color-line-white: rgba(var(--kd-color-white), 1);
+  --kd-color-line-brand: rgba(var(--kd-color-brand-7), 1);
+  --kd-color-line-ai: rgba(104, 42, 239, 1);
+  --kd-color-line-success: rgba(var(--kd-color-green-6), 1);
+  --kd-color-line-info: rgba(var(--kd-color-blue-6), 1);
+  --kd-color-line-error: rgba(var(--kd-color-red-6), 1);
+  --kd-color-line-warning: rgba(var(--kd-color-orange-6), 1);
+  --kd-color-line-highlight: rgba(var(--kd-color-yellow-6), 1);
+
+  --kd-color-fill-extra-heavy: rgba(var(--kd-color-gray-5), 1);
+  --kd-color-fill-heavy: rgba(var(--kd-color-gray-4), 1);
+  --kd-color-fill-medium: rgba(var(--kd-color-gray-3), 1);
+  --kd-color-fill-regular: rgba(var(--kd-color-gray-2), 1);
+  --kd-color-fill-light: rgba(var(--kd-color-gray-1), 1);
+  --kd-color-fill-base: rgba(var(--kd-color-white), 1);
+  --kd-color-fill-alpha-extra-heavy: rgba(var(--kd-color-gray-10), 0.4);
+  --kd-color-fill-alpha-heavy: rgba(var(--kd-color-gray-10), 0.16);
+  --kd-color-fill-alpha-medium: rgba(var(--kd-color-gray-10), 0.12);
+  --kd-color-fill-alpha-regular: rgba(var(--kd-color-gray-10), 0.08);
+  --kd-color-fill-alpha-light: rgba(var(--kd-color-gray-10), 0.04);
+
+  --kd-color-mask-regular: rgba(var(--kd-color-gray-10), 0.5);
+  --kd-color-mask-heavy: rgba(var(--kd-color-gray-10), 0.8);
+  --kd-color-feedback-regular: rgba(var(--kd-color-gray-8), 1);
+  --kd-color-inverse-base: rgba(var(--kd-color-white), 1);
+
+  --kd-color-info-normal: rgba(var(--kd-color-blue-6), 1);
+  --kd-color-info-hover: rgba(var(--kd-color-blue-5), 1);
+  --kd-color-info-pressed: rgba(var(--kd-color-blue-7), 1);
+  --kd-color-info-light: rgba(var(--kd-color-blue-1), 1);
+
+  --kd-color-success-normal: rgba(var(--kd-color-green-6), 1);
+  --kd-color-success-hover: rgba(var(--kd-color-green-5), 1);
+  --kd-color-success-pressed: rgba(var(--kd-color-green-7), 1);
+  --kd-color-success-light: rgba(var(--kd-color-green-1), 1);
+
+  --kd-color-error-normal: rgba(var(--kd-color-red-6), 1);
+  --kd-color-error-hover: rgba(var(--kd-color-red-5), 1);
+  --kd-color-error-pressed: rgba(var(--kd-color-red-7), 1);
+  --kd-color-error-light: rgba(var(--kd-color-red-1), 1);
+
+  --kd-color-highlight-normal: rgba(var(--kd-color-yellow-6), 1);
+  --kd-color-highlight-hover: rgba(var(--kd-color-yellow-5), 1);
+  --kd-color-highlight-pressed: rgba(var(--kd-color-yellow-7), 1);
+  --kd-color-highlight-light: rgba(var(--kd-color-yellow-1), 1);
+
+  --kd-color-warning-normal: rgba(var(--kd-color-orange-6), 1);
+  --kd-color-warning-hover: rgba(var(--kd-color-orange-5), 1);
+  --kd-color-warning-pressed: rgba(var(--kd-color-orange-7), 1);
+  --kd-color-warning-light: rgba(var(--kd-color-orange-1), 1);
+
+  --kd-opacity-disabled: 0.3;
+  --kd-color-brand-disable: rgba(var(--kd-color-brand-6), var(--kd-opacity-disabled));
+
+  /* AIPPT AI extension tokens */
+  --ai-kd-color-icon-ai: #682aef;
+  --ai-kd-color-ai-light: #f4effd;
+  --ai-kd-color-ai-light-hover: #ebe8f0;
+  --ai-kd-color-ai-light-active: #e4e2e7;
+  --ai-kd-color-text-ai: #682aef;
+  --ai-kd-collect-bg: #f7f7f7;
+  --ai-kd-collect-header-background: #f7f7f7;
+  --standard-float-border-color: rgba(13, 13, 13, 0.08);
+  --cc-file-card-background: linear-gradient(
+    360deg,
+    #f5f5f5 0%,
+    rgba(245, 245, 245, 0) 100%
+  );
+}
