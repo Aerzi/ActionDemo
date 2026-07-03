@@ -222,6 +222,8 @@
 
 /** Primary prompt input container (AIPPT main card) */
 .kd-card--input {
+  display: flex;
+  flex-direction: column;
   border-radius: var(--kd-input-card-radius);
   border: 1px solid var(--kd-input-card-border);
   box-shadow: var(--kd-input-card-shadow);
@@ -239,16 +241,20 @@
 }
 
 .kd-input-card__body {
-  min-height: 108px;
+  flex: 1 1 auto;
+  min-height: var(--kd-input-card-body-min-height);
+  max-height: var(--kd-input-card-body-max-height);
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .kd-input-card__toolbar {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid var(--kd-color-line-light);
+  margin-top: 14px;
+  padding-top: 12px;
 }
 
 .kd-input-card__toolbar-left {
@@ -466,7 +472,34 @@
   color: transparent;
 }
 
-/* ── Scrollbar hide ─────────────────────────────────────── */
+/* ── Scrollbar ──────────────────────────────────────────── */
+.kd-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(13, 13, 13, 0.18) transparent;
+}
+
+.kd-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.kd-scrollbar::-webkit-scrollbar-track {
+  margin: 6px 0;
+  background: transparent;
+}
+
+.kd-scrollbar::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: rgba(13, 13, 13, 0.12);
+  background-clip: padding-box;
+}
+
+.kd-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 13, 13, 0.24);
+  background-clip: padding-box;
+}
+
 .kd-scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -496,7 +529,7 @@
 /* ── Outline editor (markdown source + structure highlight) ─ */
 .kd-outline-editor {
   position: relative;
-  min-height: 72px;
+  min-height: var(--kd-outline-editor-min-height);
   width: 100%;
 }
 
@@ -554,7 +587,7 @@
   z-index: 1;
   display: block;
   width: 100%;
-  min-height: 72px;
+  min-height: var(--kd-outline-editor-min-height);
   resize: none;
   outline: none;
   background: transparent;

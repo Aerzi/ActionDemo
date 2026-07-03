@@ -50,7 +50,10 @@
     0 4px 16px rgba(13, 13, 13, 0.04),
     0 12px 32px rgba(13, 13, 13, 0.03);
   --kd-input-card-padding-x: 28px;
-  --kd-input-card-padding-y: 24px;
+  --kd-input-card-padding-y: 20px;
+  --kd-input-card-body-min-height: 56px;
+  --kd-input-card-body-max-height: 128px;
+  --kd-outline-editor-min-height: 48px;
 
   /* Segmented control */
   --kd-segmented-border: rgba(13, 13, 13, 0.06);

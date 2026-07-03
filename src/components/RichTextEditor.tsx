@@ -56,7 +56,7 @@ export function RichTextEditor({
     const el = textareaRef.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.max(72, el.scrollHeight)}px`
+    el.style.height = `${Math.max(48, el.scrollHeight)}px`
     syncScroll()
   }, [value, syncScroll])
 

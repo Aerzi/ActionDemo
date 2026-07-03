@@ -46,7 +46,7 @@ export function MainInputCard() {
         onChange={handleFileSelect}
       />
 
-      <div className="kd-input-card__body">
+      <div className="kd-input-card__body kd-scrollbar">
         {attachedFiles.length > 0 && (
           <div className="mb-3 flex flex-wrap gap-2">
             {attachedFiles.map((file) => (
