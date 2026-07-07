@@ -1,0 +1,52 @@
+export type WorkflowPhase =
+  | 'idle'
+  | 'generating'
+  | 'draft_ready'
+  | 'detecting'
+  | 'repairing'
+  | 'completed'
+
+export type PreviewStatus =
+  | 'idle'
+  | 'generating'
+  | 'draft'
+  | 'detecting'
+  | 'repairing'
+  | 'completed'
+
+export type SlideTemplate =
+  | 'title'
+  | 'section'
+  | 'kpi'
+  | 'chart'
+  | 'comparison'
+  | 'image-text'
+
+export interface SlideData {
+  id: number
+  template: SlideTemplate
+  title: string
+  subtitle?: string
+  sectionNum?: string
+  kpis?: { value: string; label: string }[]
+  needsRepair?: boolean
+}
+
+export interface ChatMessage {
+  id: string
+  role: 'user' | 'ai'
+  content: string
+  type?: 'text' | 'config' | 'progress' | 'success'
+  config?: {
+    goal: string
+    audience: string
+    framework: string[]
+  }
+}
+
+export interface WorkflowStep {
+  id: string
+  label: string
+  status: 'pending' | 'active' | 'done'
+  detail?: string
+}
