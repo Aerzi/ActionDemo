@@ -5,10 +5,14 @@ import {
   LayoutGrid,
   MoreHorizontal,
 } from 'lucide-react'
+import { AiSidePanel } from './AiSidePanel'
+import { GeneratingSlideCard } from './GeneratingSlideCard'
 import { OutlineStoryline } from './OutlineStoryline'
+import { ProcessProgressBar, SlideProcessCard } from './SlideProcessCard'
 import { PPT_TITLE, SLIDES } from './mockData'
+import { OUTLINE_PAGES } from './outlineData'
 import './ppt-preview.css'
-import type { ChatMessage, PreviewStatus, SlideData, WorkflowStep } from './types'
+import type { PreviewStatus, SlideData } from './types'
 import { usePptWorkflow } from './usePptWorkflow'
 
 function StatusBanner({
@@ -18,16 +22,15 @@ function StatusBanner({
   status: PreviewStatus
   repairDetail?: string
 }) {
-  if (status === 'idle') return null
+  if (status === 'idle' || status === 'generating') return null
 
   const config = {
-    generating: { label: '生成中', className: 'ppt-status-banner--generating' },
     draft: {
       label: '初稿已生成，可预览全部页面',
       className: 'ppt-status-banner--ready',
     },
     detecting: {
-      label: '爆版检测、对齐/留白检测',
+      label: repairDetail ?? '爆版检测、对齐/留白检测',
       className: 'ppt-status-banner--detecting',
     },
     repairing: {
@@ -51,19 +54,9 @@ function StatusBanner({
   )
 }
 
-function SlideInner({
-  slide,
-  isDraft,
-}: {
-  slide: SlideData
-  isDraft: boolean
-}) {
-  const broken = isDraft && slide.needsRepair
-
+function SlideInner({ slide }: { slide: SlideData }) {
   return (
-    <div
-      className={`ppt-slide-inner ppt-slide-inner--${slide.template}${broken ? ' ppt-slide-inner--draft-broken' : ''}`}
-    >
+    <div className={`ppt-slide-inner ppt-slide-inner--${slide.template}`}>
       {slide.sectionNum && (
         <div className="ppt-slide-inner__section-num">{slide.sectionNum}</div>
       )}
@@ -106,109 +99,6 @@ function SlideInner({
   )
 }
 
-function SlideThumbnail({
-  slide,
-  isDraft,
-  isRepairing,
-  isRepaired,
-}: {
-  slide: SlideData
-  isDraft: boolean
-  isRepairing: boolean
-  isRepaired: boolean
-}) {
-  const thumbClass = [
-    'ppt-slide-thumb',
-    isDraft && slide.needsRepair ? 'ppt-slide-thumb--needs-repair' : '',
-    isRepairing ? 'ppt-slide-thumb--repairing' : '',
-    isRepaired ? 'ppt-slide-thumb--repaired' : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
-
-  return (
-    <div className="ppt-slide-card">
-      <div className={thumbClass}>
-        {isRepairing && (
-          <span className="ppt-slide-badge ppt-slide-badge--repair">修复中</span>
-        )}
-        {isRepaired && (
-          <span className="ppt-slide-badge ppt-slide-badge--fixed">已修复</span>
-        )}
-        <SlideInner slide={slide} isDraft={isDraft} />
-      </div>
-      <div className="ppt-slide-label">第{slide.id}页</div>
-    </div>
-  )
-}
-
-function WorkflowProgress({ steps }: { steps: WorkflowStep[] }) {
-  const activeDetail = steps.find((s) => s.status === 'active')?.detail
-
-  return (
-    <div className="ppt-workflow">
-      <div className="ppt-workflow__steps">
-        {steps.map((step, i) => (
-          <div
-            key={step.id}
-            className={`ppt-workflow__step ppt-workflow__step--${step.status}`}
-          >
-            <div className="ppt-workflow__dot">
-              {step.status === 'done' ? '✓' : i + 1}
-            </div>
-            <div className="ppt-workflow__label">{step.label}</div>
-          </div>
-        ))}
-      </div>
-      {activeDetail && (
-        <div className="ppt-workflow__detail">{activeDetail}</div>
-      )}
-    </div>
-  )
-}
-
-function ChatBubble({ message }: { message: ChatMessage }) {
-  if (message.type === 'config' && message.config) {
-    return (
-      <div className="ppt-chat__bubble ppt-chat__bubble--ai">
-        {message.content}
-        <div className="ppt-config-card">
-          <div className="ppt-config-card__row">
-            <div className="ppt-config-card__label">制作目标</div>
-            <div className="ppt-config-card__value">{message.config.goal}</div>
-          </div>
-          <div className="ppt-config-card__row">
-            <div className="ppt-config-card__label">目标受众</div>
-            <div className="ppt-config-card__value">
-              {message.config.audience}
-            </div>
-          </div>
-          <div className="ppt-config-card__row">
-            <div className="ppt-config-card__label">主要框架</div>
-            <ul className="ppt-config-card__list">
-              {message.config.framework.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  const typeClass =
-    message.type === 'progress'
-      ? 'ppt-chat__bubble--progress'
-      : message.type === 'success'
-        ? 'ppt-chat__bubble--success'
-        : 'ppt-chat__bubble--ai'
-
-  const bubbleClass =
-    message.role === 'user' ? 'ppt-chat__bubble--user' : typeClass
-
-  return <div className={`ppt-chat__bubble ${bubbleClass}`}>{message.content}</div>
-}
-
 function TopNav() {
   return (
     <header className="ppt-topnav">
@@ -245,16 +135,24 @@ export function PptPreviewPage() {
     messages,
     steps,
     previewStatus,
-    repairingPages,
-    repairedPages,
     repairDetail,
+    generatedCount,
+    totalPages,
+    detectTotal,
+    repairTotal,
     isGenerating,
+    isDetecting,
+    isRepairing,
+    getOutlineSlideStatus,
+    getSlideStatus,
     startGenerate,
+    stopGenerate,
     canGenerate,
   } = usePptWorkflow(SLIDES)
 
-  const isDraft = phase === 'draft_ready' || phase === 'detecting' || phase === 'repairing'
   const showStatus = previewStatus !== 'idle'
+  const showWorkflow = phase !== 'idle'
+  const showFab = showSlides && phase === 'completed'
 
   return (
     <div className="ppt-preview">
@@ -267,9 +165,13 @@ export function PptPreviewPage() {
           )}
 
           {isGenerating && (
-            <div className="ppt-skeleton-grid">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="ppt-skeleton-card" />
+            <div className="ppt-grid">
+              {OUTLINE_PAGES.map((page) => (
+                <GeneratingSlideCard
+                  key={page.id}
+                  page={page}
+                  status={getOutlineSlideStatus(page.id)}
+                />
               ))}
             </div>
           )}
@@ -279,45 +181,50 @@ export function PptPreviewPage() {
           {showSlides && !isGenerating && (
             <div className="ppt-grid">
               {slides.map((slide) => (
-                <SlideThumbnail
+                <SlideProcessCard
                   key={slide.id}
-                  slide={slide}
-                  isDraft={isDraft && !!slide.needsRepair}
-                  isRepairing={repairingPages.includes(slide.id)}
-                  isRepaired={repairedPages.includes(slide.id)}
-                />
+                  slideId={slide.id}
+                  status={getSlideStatus(slide.id)}
+                >
+                  <SlideInner slide={slide} />
+                </SlideProcessCard>
               ))}
             </div>
           )}
 
-          {showSlides && <button type="button" className="ppt-fab">去编辑</button>}
+          {showFab && <button type="button" className="ppt-fab">去编辑</button>}
+
+          {isGenerating && (
+            <ProcessProgressBar
+              phase="generating"
+              current={generatedCount}
+              total={totalPages}
+              onStop={stopGenerate}
+            />
+          )}
+          {isDetecting && (
+            <ProcessProgressBar
+              phase="detecting"
+              current={detectTotal}
+              total={detectTotal}
+            />
+          )}
+          {isRepairing && (
+            <ProcessProgressBar
+              phase="repairing"
+              current={repairTotal}
+              total={repairTotal}
+            />
+          )}
         </main>
 
-        <aside className="ppt-ai-panel">
-          <div className="ppt-ai-panel__header">
-            <div className="ppt-ai-panel__title">与 AI 一起创作</div>
-            <div className="ppt-ai-panel__subtitle">Powered by 文心一言</div>
-          </div>
-
-          <WorkflowProgress steps={steps} />
-
-          <div className="ppt-chat">
-            {messages.map((msg) => (
-              <ChatBubble key={msg.id} message={msg} />
-            ))}
-          </div>
-
-          <div className="ppt-ai-panel__footer">
-            <button
-              type="button"
-              className="ppt-generate-btn"
-              onClick={startGenerate}
-              disabled={!canGenerate}
-            >
-              {phase === 'completed' ? '重新生成 PPT' : '生成 PPT'}
-            </button>
-          </div>
-        </aside>
+        <AiSidePanel
+          messages={messages}
+          steps={steps}
+          showWorkflow={showWorkflow}
+          canGenerate={canGenerate}
+          onGenerate={startGenerate}
+        />
       </div>
     </div>
   )

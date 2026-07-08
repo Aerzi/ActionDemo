@@ -2,29 +2,81 @@ import type { ChatMessage, SlideData } from './types'
 
 export const PPT_TITLE = '哈尔滨市适老化设施线上问卷调研结果汇报'
 
+export const UPLOADED_FILE = {
+  name: '1-哈尔滨市适老化设施线上问卷结果.docx',
+  size: 16753,
+}
+
+export const SUGGESTION_CHIPS = [
+  '细化第二章五大核心问题的具体典型案例补充',
+  '将第三章六大改进建议按优先级排序调整内容结构',
+  '直接开始生成 PPT',
+]
+
 export const INITIAL_MESSAGES: ChatMessage[] = [
   {
-    id: '1',
+    id: 'file',
     role: 'user',
-    content: '帮我制作一份哈尔滨市适老化设施线上问卷调研结果汇报 PPT',
-    type: 'text',
+    type: 'file',
+    file: UPLOADED_FILE,
   },
   {
-    id: '2',
+    id: 'ai-1',
     role: 'ai',
-    content: '好的，我已理解您的需求。请确认以下制作方案：',
-    type: 'config',
-    config: {
-      goal: '哈尔滨市香坊区适老化设施调研成果汇报',
-      audience: '政府领导、民政部门相关负责人',
-      framework: [
-        '调研背景与目标',
-        '问卷设计与样本概况',
-        '设施现状与满意度分析',
-        '问题诊断与改进建议',
-        '下一步工作计划',
-      ],
+    type: 'text',
+    content: '好的，我来帮你制作 PPT 大纲。',
+  },
+  {
+    id: 'intent',
+    role: 'ai',
+    type: 'intent',
+    intent: {
+      goal: '工作汇报',
+      audience: '政府领导',
+      pageScale: '智能适配（按内容自动调整）',
+      notes: '无',
     },
+  },
+  {
+    id: 'confirm',
+    role: 'user',
+    type: 'confirm',
+    content: '已确认',
+  },
+  {
+    id: 'thinking-1',
+    role: 'ai',
+    type: 'thinking',
+    thinkingItems: ['解析文档章节结构与核心数据维度'],
+  },
+  {
+    id: 'thinking-2',
+    role: 'ai',
+    type: 'thinking',
+    thinkingItems: ['规划「调研概况 → 问题诊断 → 改进路径」叙事框架'],
+  },
+  {
+    id: 'thinking-3',
+    role: 'ai',
+    type: 'thinking',
+    thinkingItems: ['拆解章节页与内容页的大纲骨架，匹配页数规模'],
+  },
+  {
+    id: 'toolcall',
+    role: 'ai',
+    type: 'toolcall',
+    toolcalls: [
+      { tool: 'PPT 叙事策略分析', status: '确认全局叙事框架规划' },
+      { tool: 'PPT 大纲', status: '大纲输出完成' },
+    ],
+  },
+  {
+    id: 'outline-done',
+    role: 'ai',
+    type: 'text',
+    content:
+      '已为你生成一份「哈尔滨市适老化设施线上问卷调研报告」的 PPT 大纲，你可以告诉我需要修改的内容，或直接开始生成 PPT。',
+    showFeedback: true,
   },
 ]
 
@@ -172,4 +224,5 @@ export const SLIDES: SlideData[] = [
   },
 ]
 
-export const REPAIR_PAGE_ORDER = [3, 4, 5, 9, 10, 13, 16]
+export const REPAIR_PAGE_ORDER = [4, 5, 9, 10, 13, 16]
+export const DETECT_PAGE_ORDER = REPAIR_PAGE_ORDER

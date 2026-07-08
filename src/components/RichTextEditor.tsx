@@ -18,7 +18,6 @@ export function RichTextEditor({
   onChange,
 }: RichTextEditorProps) {
   const [value, setValue] = useState('')
-  const [isFocused, setIsFocused] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const highlightRef = useRef<HTMLPreElement>(null)
 
@@ -60,7 +59,7 @@ export function RichTextEditor({
     syncScroll()
   }, [value, syncScroll])
 
-  const showPlaceholder = !value && !isFocused
+  const showPlaceholder = !value
 
   return (
     <div className="kd-outline-editor">
@@ -88,8 +87,6 @@ export function RichTextEditor({
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         onScroll={syncScroll}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
       />
     </div>
   )

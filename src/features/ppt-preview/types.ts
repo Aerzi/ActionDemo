@@ -1,3 +1,5 @@
+export type SlideProcessStatus = 'generating' | 'detecting' | 'repairing' | 'done'
+
 export type WorkflowPhase =
   | 'idle'
   | 'generating'
@@ -35,13 +37,26 @@ export interface SlideData {
 export interface ChatMessage {
   id: string
   role: 'user' | 'ai'
-  content: string
-  type?: 'text' | 'config' | 'progress' | 'success'
-  config?: {
+  content?: string
+  type?:
+    | 'text'
+    | 'file'
+    | 'intent'
+    | 'confirm'
+    | 'thinking'
+    | 'toolcall'
+    | 'progress'
+    | 'success'
+  showFeedback?: boolean
+  file?: { name: string; size: number }
+  intent?: {
     goal: string
     audience: string
-    framework: string[]
+    pageScale: string
+    notes: string
   }
+  thinkingItems?: string[]
+  toolcalls?: { tool: string; status: string }[]
 }
 
 export interface WorkflowStep {

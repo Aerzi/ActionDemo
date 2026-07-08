@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { INITIAL_MESSAGES, REPAIR_PAGE_ORDER } from './mockData'
+import {
+  DETECT_PAGE_ORDER,
+  INITIAL_MESSAGES,
+  REPAIR_PAGE_ORDER,
+} from './mockData'
+import { OUTLINE_PAGES } from './outlineData'
 import type {
   ChatMessage,
   PreviewStatus,
   SlideData,
+  SlideProcessStatus,
   WorkflowPhase,
   WorkflowStep,
 } from './types'
 
-const GENERATE_DURATION = 2800
-const DETECT_DURATION = 2200
-const REPAIR_PAGE_INTERVAL = 900
+const PAGE_GENERATE_INTERVAL = 220
+const PHASE_DURATION = 3000
+const TOTAL_PAGES = OUTLINE_PAGES.length
 
 function buildSteps(phase: WorkflowPhase, repairDetail?: string): WorkflowStep[] {
   const generateStatus =
@@ -60,9 +66,8 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
   const [slides, setSlides] = useState<SlideData[]>([])
   const [showSlides, setShowSlides] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES)
-  const [repairingPages, setRepairingPages] = useState<number[]>([])
-  const [repairedPages, setRepairedPages] = useState<number[]>([])
   const [repairDetail, setRepairDetail] = useState<string>()
+  const [generatedCount, setGeneratedCount] = useState(0)
   const timersRef = useRef<number[]>([])
 
   const clearTimers = useCallback(() => {
@@ -82,6 +87,27 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
     setMessages((prev) => [...prev, message])
   }, [])
 
+  const getOutlineSlideStatus = useCallback(
+    (_pageId: number): SlideProcessStatus => {
+      if (phase === 'generating') return 'generating'
+      return 'done'
+    },
+    [phase],
+  )
+
+  const getSlideStatus = useCallback(
+    (slideId: number): SlideProcessStatus => {
+      if (phase === 'detecting' && DETECT_PAGE_ORDER.includes(slideId)) {
+        return 'detecting'
+      }
+      if (phase === 'repairing' && REPAIR_PAGE_ORDER.includes(slideId)) {
+        return 'repairing'
+      }
+      return 'done'
+    },
+    [phase],
+  )
+
   const startRepairSequence = useCallback(() => {
     setPhase('detecting')
     setRepairDetail('正在进行爆版检测、对齐/留白检测…')
@@ -94,55 +120,39 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
 
     addTimer(() => {
       setPhase('repairing')
-      setRepairingPages([REPAIR_PAGE_ORDER[0]])
-      setRepairDetail(`正在修复第 ${REPAIR_PAGE_ORDER[0]} 页…`)
-
-      REPAIR_PAGE_ORDER.forEach((_, index) => {
-        if (index === 0) return
-        addTimer(() => {
-          const batch = REPAIR_PAGE_ORDER.slice(0, index + 1)
-          setRepairingPages(batch)
-          const pageList = batch.map((p) => `第 ${p} 页`).join('、')
-          setRepairDetail(`正在修复 ${pageList}…`)
-        }, REPAIR_PAGE_INTERVAL * index)
-      })
-
-      const totalRepairTime = REPAIR_PAGE_INTERVAL * REPAIR_PAGE_ORDER.length
+      setRepairDetail('正在修复排版问题…')
 
       addTimer(() => {
         setSlides(
           initialSlides.map((slide) => ({ ...slide, needsRepair: false })),
         )
-        setRepairedPages(REPAIR_PAGE_ORDER)
-        setRepairingPages([])
         setPhase('completed')
         setRepairDetail(undefined)
         appendMessage({
           id: `done-${Date.now()}`,
           role: 'ai',
           content:
-            '检测修复已完成！PPT 已更新至最终版本，共修复 7 处排版问题（爆版 3 处、对齐/留白 4 处）。',
+            '检测修复已完成！PPT 已更新至最终版本，共修复 6 处排版问题（爆版 3 处、对齐/留白 3 处）。',
           type: 'success',
         })
-      }, totalRepairTime + 400)
-    }, DETECT_DURATION)
+      }, PHASE_DURATION)
+    }, PHASE_DURATION)
   }, [addTimer, appendMessage, initialSlides])
 
   const startGenerate = useCallback(() => {
     if (phase !== 'idle' && phase !== 'completed') return
 
     clearTimers()
-    setRepairedPages([])
-    setRepairingPages([])
     setRepairDetail(undefined)
-    setShowSlides(false)
     setSlides([])
+    setShowSlides(false)
+    setGeneratedCount(0)
     setPhase('generating')
 
     appendMessage({
       id: `gen-${Date.now()}`,
       role: 'user',
-      content: '确认方案，生成 PPT',
+      content: '直接开始生成 PPT',
       type: 'text',
     })
 
@@ -152,6 +162,10 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
       content: '正在根据方案生成 PPT 内容…',
       type: 'progress',
     })
+
+    for (let i = 1; i <= TOTAL_PAGES; i++) {
+      addTimer(() => setGeneratedCount(i), PAGE_GENERATE_INTERVAL * i)
+    }
 
     addTimer(() => {
       setSlides(initialSlides)
@@ -164,8 +178,8 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
           'PPT 初稿已生成！您现在可以预览全部 20 页内容，检测修复将在后台继续进行。',
         type: 'text',
       })
-      addTimer(startRepairSequence, 600)
-    }, GENERATE_DURATION)
+      addTimer(startRepairSequence, 800)
+    }, PAGE_GENERATE_INTERVAL * TOTAL_PAGES + 500)
   }, [
     phase,
     clearTimers,
@@ -175,10 +189,20 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
     startRepairSequence,
   ])
 
+  const stopGenerate = useCallback(() => {
+    clearTimers()
+    setPhase('idle')
+    setGeneratedCount(0)
+    setShowSlides(false)
+    setSlides([])
+  }, [clearTimers])
+
   const steps = buildSteps(phase, repairDetail)
   const previewStatus = previewStatusFromPhase(phase)
   const isGenerating = phase === 'generating'
-  const isProcessing = phase === 'detecting' || phase === 'repairing'
+  const isDetecting = phase === 'detecting'
+  const isRepairing = phase === 'repairing'
+  const isProcessing = isDetecting || isRepairing
 
   return {
     phase,
@@ -187,12 +211,19 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
     messages,
     steps,
     previewStatus,
-    repairingPages,
-    repairedPages,
     repairDetail,
+    generatedCount,
+    totalPages: TOTAL_PAGES,
+    detectTotal: DETECT_PAGE_ORDER.length,
+    repairTotal: REPAIR_PAGE_ORDER.length,
     isGenerating,
+    isDetecting,
+    isRepairing,
     isProcessing,
+    getOutlineSlideStatus,
+    getSlideStatus,
     startGenerate,
+    stopGenerate,
     canGenerate: phase === 'idle' || phase === 'completed',
   }
 }
