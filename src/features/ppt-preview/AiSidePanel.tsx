@@ -9,6 +9,9 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { SUGGESTION_CHIPS } from './mockData'
+import { DetectRepairLogPanel } from './DetectRepairLogPanel'
+import type { DetectRepairLogEntry } from './detectRepairLog'
+import { ToolcallCard } from './ToolcallCard'
 import type { ChatMessage, WorkflowStep } from './types'
 
 function formatFileSize(bytes: number) {
@@ -18,8 +21,6 @@ function formatFileSize(bytes: number) {
 }
 
 function WorkflowProgress({ steps }: { steps: WorkflowStep[] }) {
-  const activeDetail = steps.find((s) => s.status === 'active')?.detail
-
   return (
     <div className="ppt-workflow">
       <div className="ppt-workflow__steps">
@@ -35,9 +36,6 @@ function WorkflowProgress({ steps }: { steps: WorkflowStep[] }) {
           </div>
         ))}
       </div>
-      {activeDetail && (
-        <div className="ppt-workflow__detail">{activeDetail}</div>
-      )}
     </div>
   )
 }
@@ -132,15 +130,7 @@ function ChatItem({ message }: { message: ChatMessage }) {
   if (message.type === 'toolcall' && message.toolcalls) {
     return (
       <div className="ppt-chat__item ppt-chat__item--ai">
-        <div className="ppt-toolcall-card">
-          {message.toolcalls.map((tc) => (
-            <div key={tc.tool} className="ppt-toolcall-card__row">
-              <span className="ppt-toolcall-card__tool">{tc.tool}</span>
-              <span className="ppt-toolcall-card__sep">|</span>
-              <span className="ppt-toolcall-card__status">{tc.status}</span>
-            </div>
-          ))}
-        </div>
+        <ToolcallCard toolcalls={message.toolcalls} />
       </div>
     )
   }
@@ -179,6 +169,9 @@ function ChatItem({ message }: { message: ChatMessage }) {
 export interface AiSidePanelProps {
   messages: ChatMessage[]
   steps: WorkflowStep[]
+  detectRepairLogs: DetectRepairLogEntry[]
+  isGenerating: boolean
+  isDetectRepairActive: boolean
   showWorkflow: boolean
   canGenerate: boolean
   onGenerate: () => void
@@ -187,6 +180,9 @@ export interface AiSidePanelProps {
 export function AiSidePanel({
   messages,
   steps,
+  detectRepairLogs,
+  isGenerating,
+  isDetectRepairActive,
   showWorkflow,
   canGenerate,
   onGenerate,
@@ -220,6 +216,15 @@ export function AiSidePanel({
         {messages.map((msg) => (
           <ChatItem key={msg.id} message={msg} />
         ))}
+        {detectRepairLogs.length > 0 && (
+          <div className="ppt-chat__item ppt-chat__item--ai">
+            <DetectRepairLogPanel
+              logs={detectRepairLogs}
+              isGenerating={isGenerating}
+              isDetectRepairActive={isDetectRepairActive}
+            />
+          </div>
+        )}
       </div>
 
       <div className="ppt-ai-panel__composer">

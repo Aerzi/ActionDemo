@@ -7,12 +7,6 @@ const STATUS_LABEL: Record<Exclude<SlideProcessStatus, 'done'>, string> = {
   repairing: '修复中...',
 }
 
-const STATUS_BADGE: Record<Exclude<SlideProcessStatus, 'done'>, string> = {
-  generating: '生成中',
-  detecting: '检测中',
-  repairing: '修复中',
-}
-
 const WRAP_CLASS: Record<Exclude<SlideProcessStatus, 'done'>, string> = {
   generating: 'ppt-slide-thumb-wrap--generating',
   detecting: 'ppt-slide-thumb-wrap--detecting',
@@ -36,11 +30,6 @@ export function SlideProcessCard({
         className={`ppt-slide-thumb-wrap${isActive ? ` ${WRAP_CLASS[status]}` : ''}`}
       >
         <div className="ppt-slide-thumb">
-          {isActive && (
-            <span className={`ppt-slide-badge ppt-slide-badge--${status}`}>
-              {STATUS_BADGE[status]}
-            </span>
-          )}
           {children}
         </div>
       </div>
@@ -61,26 +50,18 @@ export function SlideProcessCard({
 }
 
 export function ProcessProgressBar({
-  phase,
   current,
   total,
   onStop,
 }: {
-  phase: 'generating' | 'detecting' | 'repairing'
   current: number
   total: number
   onStop?: () => void
 }) {
-  const textMap = {
-    generating: 'AI 正在生成 PPT',
-    detecting: 'AI 正在检测 PPT',
-    repairing: 'AI 正在修复 PPT',
-  }
-
   return (
     <div className="ppt-gen-progress">
       <span className="ppt-gen-progress__text">
-        {textMap[phase]}... ({current}/{total})
+        生成 PPT ({current}/{total})
       </span>
       {onStop && (
         <button

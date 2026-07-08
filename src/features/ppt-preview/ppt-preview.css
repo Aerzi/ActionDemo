@@ -16,6 +16,10 @@ html:has(.ppt-preview) #root {
   --ppt-gold: #d4a056;
   --ppt-gold-light: #faf3e8;
   --ppt-orange: #e8913a;
+  --ppt-repair: #c9a227;
+  --ppt-repair-light: #faf5e6;
+  --ppt-repair-accent: #e8c96a;
+  --ppt-repair-glow: rgba(201, 162, 39, 0.28);
   --ppt-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 
   min-height: 100vh;
@@ -125,67 +129,6 @@ html:has(.ppt-preview) #root {
   position: relative;
 }
 
-/* ── Status Banner ── */
-.ppt-status-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  margin-bottom: 20px;
-  font-size: 13px;
-  animation: ppt-fade-in 0.3s ease;
-}
-
-.ppt-status-banner--generating {
-  background: var(--ppt-blue-light);
-  color: #3a6fd8;
-}
-
-.ppt-status-banner--detecting {
-  background: #f3eeff;
-  color: #7c4dff;
-}
-
-.ppt-status-banner--repairing {
-  background: var(--ppt-gold-light);
-  color: #b87a2a;
-}
-
-.ppt-status-banner--ready {
-  background: #e8f7ef;
-  color: #2d8a56;
-}
-
-.ppt-status-banner__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.ppt-status-banner--generating .ppt-status-banner__dot,
-.ppt-status-banner--detecting .ppt-status-banner__dot,
-.ppt-status-banner--repairing .ppt-status-banner__dot {
-  animation: ppt-pulse 1.2s ease infinite;
-}
-
-.ppt-status-banner--generating .ppt-status-banner__dot {
-  background: #3a6fd8;
-}
-
-.ppt-status-banner--detecting .ppt-status-banner__dot {
-  background: #7c4dff;
-}
-
-.ppt-status-banner--repairing .ppt-status-banner__dot {
-  background: #b87a2a;
-}
-
-.ppt-status-banner--ready .ppt-status-banner__dot {
-  background: #2d8a56;
-}
-
 /* ── Slide Grid ── */
 .ppt-grid {
   display: grid;
@@ -256,11 +199,11 @@ html:has(.ppt-preview) #root {
   background: white;
 }
 
-/* Detecting — purple sweep */
+/* Detecting — monochrome sweep */
 .ppt-slide-thumb-wrap--detecting {
   padding: 2px;
   border-radius: 10px;
-  background: #e8e0f5;
+  background: #c8c8c8;
   overflow: hidden;
 }
 
@@ -275,9 +218,9 @@ html:has(.ppt-preview) #root {
     from 0deg,
     transparent 0deg,
     transparent 250deg,
-    rgba(124, 77, 255, 0.25) 280deg,
-    rgba(167, 130, 255, 0.95) 310deg,
-    rgba(124, 77, 255, 0.25) 340deg,
+    rgba(30, 30, 30, 0.2) 280deg,
+    rgba(60, 60, 60, 0.95) 310deg,
+    rgba(30, 30, 30, 0.2) 340deg,
     transparent 360deg
   );
   transform: translate(-50%, -50%);
@@ -293,12 +236,13 @@ html:has(.ppt-preview) #root {
   background: white;
 }
 
-/* Repairing — orange sweep */
+/* Repairing — soft golden sweep */
 .ppt-slide-thumb-wrap--repairing {
   padding: 2px;
   border-radius: 10px;
-  background: #f5e8d8;
+  background: var(--ppt-repair-light);
   overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.28);
 }
 
 .ppt-slide-thumb-wrap--repairing::before {
@@ -312,9 +256,9 @@ html:has(.ppt-preview) #root {
     from 0deg,
     transparent 0deg,
     transparent 250deg,
-    rgba(232, 145, 58, 0.25) 280deg,
-    rgba(255, 180, 100, 0.95) 310deg,
-    rgba(232, 145, 58, 0.25) 340deg,
+    rgba(201, 162, 39, 0.22) 280deg,
+    rgba(232, 201, 106, 0.92) 310deg,
+    rgba(201, 162, 39, 0.22) 340deg,
     transparent 360deg
   );
   transform: translate(-50%, -50%);
@@ -339,11 +283,16 @@ html:has(.ppt-preview) #root {
 }
 
 .ppt-slide-label__status--detecting {
-  color: #7c4dff;
+  color: #444;
 }
 
 .ppt-slide-label__status--repairing {
-  color: #c87a2a;
+  color: var(--ppt-repair);
+  font-weight: 600;
+}
+
+.ppt-slide-card:has(.ppt-slide-thumb-wrap--repairing) .ppt-slide-label {
+  color: #a8841f;
 }
 
 @keyframes ppt-border-sweep {
@@ -541,16 +490,16 @@ html:has(.ppt-preview) #root {
 }
 
 .ppt-slide-thumb--needs-repair {
-  border-color: #f0c078;
+  border-color: #b0b0b0;
 }
 
 .ppt-slide-thumb--repairing {
-  border-color: var(--ppt-orange);
+  border-color: var(--ppt-repair);
   animation: ppt-repair-glow 1.5s ease infinite;
 }
 
 .ppt-slide-thumb--repaired {
-  border-color: #6fcf97;
+  border-color: #8a8a8a;
 }
 
 .ppt-slide-label {
@@ -577,12 +526,12 @@ html:has(.ppt-preview) #root {
 }
 
 .ppt-slide-badge--detecting {
-  background: rgba(124, 77, 255, 0.92);
+  background: rgba(40, 40, 40, 0.88);
   color: white;
 }
 
 .ppt-slide-badge--repairing {
-  background: rgba(232, 145, 58, 0.92);
+  background: rgba(201, 162, 39, 0.92);
   color: white;
 }
 
@@ -1442,6 +1391,140 @@ html:has(.ppt-preview) #root {
   color: var(--ppt-muted);
 }
 
+.ppt-toolcall-card__row--done .ppt-toolcall-card__tool {
+  color: var(--ppt-text);
+}
+
+/* Detect / repair log panel */
+.ppt-detect-repair-panel {
+  width: 100%;
+  background: #fafafa;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.ppt-detect-repair-panel__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: none;
+  background: #f7f7f7;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.ppt-detect-repair-panel__toggle:hover {
+  background: #f2f2f2;
+}
+
+.ppt-detect-repair-panel__icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #ececec;
+  color: #7a7a7a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ppt-detect-repair-panel__tool {
+  font-weight: 600;
+  color: #555;
+  flex-shrink: 0;
+}
+
+.ppt-detect-repair-panel__sep {
+  color: #d8d8d8;
+  flex-shrink: 0;
+}
+
+.ppt-detect-repair-panel__summary {
+  flex: 1;
+  min-width: 0;
+  color: #999;
+}
+
+.ppt-detect-repair-panel__chevron {
+  color: #b0b0b0;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.ppt-detect-repair-panel__chevron--open {
+  transform: rotate(180deg);
+}
+
+.ppt-detect-repair-panel__body {
+  max-height: 156px;
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  background: #f3f3f3;
+  border-top: 1px solid #ebebeb;
+  scrollbar-width: thin;
+  scrollbar-color: #c4c4c4 #e8e8e8;
+}
+
+.ppt-detect-repair-panel__body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ppt-detect-repair-panel__body::-webkit-scrollbar-track {
+  margin: 4px 0;
+  background: #e8e8e8;
+  border-radius: 999px;
+}
+
+.ppt-detect-repair-panel__body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #d0d0d0, #b8b8b8);
+  border-radius: 999px;
+}
+
+.ppt-detect-repair-panel__body::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #bdbdbd, #a8a8a8);
+}
+
+.ppt-detect-repair-panel__line {
+  font-size: 12px;
+  line-height: 1.65;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fafafa;
+  border: 1px solid #ececec;
+}
+
+.ppt-detect-repair-panel__line + .ppt-detect-repair-panel__line {
+  margin-top: 6px;
+}
+
+.ppt-detect-repair-panel__line--generate {
+  color: #666;
+  font-weight: 500;
+  background: #f8f8f8;
+}
+
+.ppt-detect-repair-panel__line--repairing {
+  color: #8a7340;
+  background: #faf6eb;
+  border-color: #f0e6cc;
+  border-left: 3px solid #e8c96a;
+}
+
+.ppt-detect-repair-panel__line--done {
+  color: #6d7a6d;
+  background: #f6f8f6;
+  border-color: #e4ebe4;
+  border-left: 3px solid #b8c9b8;
+}
+
 /* Feedback */
 .ppt-feedback {
   display: flex;
@@ -1574,10 +1657,10 @@ html:has(.ppt-preview) #root {
 @keyframes ppt-repair-glow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(232, 145, 58, 0.3);
+    box-shadow: 0 0 0 0 var(--ppt-repair-glow);
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(232, 145, 58, 0.15);
+    box-shadow: 0 0 0 5px rgba(201, 162, 39, 0.14);
   }
 }
 
@@ -1602,18 +1685,7 @@ html:has(.ppt-preview) #root {
 .ppt-skeleton-card {
   aspect-ratio: 16 / 9;
   border-radius: 8px;
-  background: linear-gradient(90deg, #eceae5 25%, #f5f4f0 50%, #eceae5 75%);
-  background-size: 200% 100%;
-  animation: ppt-shimmer 1.5s ease infinite;
-}
-
-@keyframes ppt-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+  background: #eceae5;
 }
 
 @media (max-width: 1200px) {

@@ -2,7 +2,7 @@ import type { OutlinePage } from './outlineData'
 import { SlideProcessCard } from './SlideProcessCard'
 import type { SlideProcessStatus } from './types'
 
-function GeneratingSlideContent({ page }: { page: OutlinePage }) {
+export function GeneratingSlideContent({ page }: { page: OutlinePage }) {
   if (page.type === 'title' || page.type === 'end') {
     return (
       <div className="ppt-gen-inner ppt-gen-inner--title">

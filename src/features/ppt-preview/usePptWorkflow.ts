@@ -1,37 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { INITIAL_MESSAGES } from './mockData'
+import { createGenerateLogEntry, getDetectRepairLogMessage } from './detectRepairLog'
+import type { DetectRepairLogEntry } from './detectRepairLog'
 import {
-  DETECT_PAGE_ORDER,
-  INITIAL_MESSAGES,
-  REPAIR_PAGE_ORDER,
-} from './mockData'
-import { OUTLINE_PAGES } from './outlineData'
+  buildSlidePlans,
+  scheduleSlidePlan,
+  type SlidePlan,
+} from './slideTimeline'
 import type {
   ChatMessage,
-  PreviewStatus,
   SlideData,
   SlideProcessStatus,
   WorkflowPhase,
   WorkflowStep,
 } from './types'
 
-const PAGE_GENERATE_INTERVAL = 220
-const PHASE_DURATION = 3000
-const TOTAL_PAGES = OUTLINE_PAGES.length
+function buildSteps(
+  slideStatuses: Record<number, SlideProcessStatus>,
+): WorkflowStep[] {
+  const values = Object.values(slideStatuses)
+  const hasStatuses = values.length > 0
+  const anyGenerating = values.some((s) => s === 'generating')
+  const anyDetectRepair = values.some(
+    (s) => s === 'detecting' || s === 'repairing',
+  )
+  const allDone = hasStatuses && values.every((s) => s === 'done')
 
-function buildSteps(phase: WorkflowPhase, repairDetail?: string): WorkflowStep[] {
-  const generateStatus =
-    phase === 'idle'
-      ? 'pending'
-      : phase === 'generating'
-        ? 'active'
-        : 'done'
+  const generateStatus = !hasStatuses
+    ? 'pending'
+    : anyGenerating
+      ? 'active'
+      : 'done'
 
-  const detectRepairStatus =
-    phase === 'idle' || phase === 'generating' || phase === 'draft_ready'
-      ? 'pending'
-      : phase === 'detecting' || phase === 'repairing'
-        ? 'active'
-        : 'done'
+  const detectRepairStatus = !hasStatuses || anyGenerating
+    ? 'pending'
+    : anyDetectRepair
+      ? 'active'
+      : allDone
+        ? 'done'
+        : 'pending'
 
   return [
     { id: 'generate', label: '生成 PPT', status: generateStatus },
@@ -39,36 +46,35 @@ function buildSteps(phase: WorkflowPhase, repairDetail?: string): WorkflowStep[]
       id: 'detect-repair',
       label: '检测修复',
       status: detectRepairStatus,
-      detail: repairDetail,
     },
   ]
 }
 
-function previewStatusFromPhase(phase: WorkflowPhase): PreviewStatus {
-  switch (phase) {
-    case 'generating':
-      return 'generating'
-    case 'draft_ready':
-      return 'draft'
-    case 'detecting':
-      return 'detecting'
-    case 'repairing':
-      return 'repairing'
-    case 'completed':
-      return 'completed'
-    default:
-      return 'idle'
-  }
+function createInitialStatuses(plans: SlidePlan[]) {
+  return Object.fromEntries(
+    plans.map((plan) => [plan.id, 'generating' as SlideProcessStatus]),
+  )
 }
 
 export function usePptWorkflow(initialSlides: SlideData[]) {
+  const totalPages = initialSlides.length
   const [phase, setPhase] = useState<WorkflowPhase>('idle')
   const [slides, setSlides] = useState<SlideData[]>([])
-  const [showSlides, setShowSlides] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES)
-  const [repairDetail, setRepairDetail] = useState<string>()
+  const [slideStatuses, setSlideStatuses] = useState<
+    Record<number, SlideProcessStatus>
+  >({})
+  const [revealedSlides, setRevealedSlides] = useState<Record<number, boolean>>(
+    {},
+  )
   const [generatedCount, setGeneratedCount] = useState(0)
+  const [detectRepairLogs, setDetectRepairLogs] = useState<DetectRepairLogEntry[]>(
+    [],
+  )
   const timersRef = useRef<number[]>([])
+  const plansRef = useRef<SlidePlan[]>([])
+  const completedRef = useRef<Set<number>>(new Set())
+  const prevSlideStatusRef = useRef<Record<number, SlideProcessStatus>>({})
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id))
@@ -87,67 +93,70 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
     setMessages((prev) => [...prev, message])
   }, [])
 
-  const getOutlineSlideStatus = useCallback(
-    (_pageId: number): SlideProcessStatus => {
-      if (phase === 'generating') return 'generating'
-      return 'done'
-    },
-    [phase],
-  )
+  const setSlideStatus = useCallback((id: number, status: SlideProcessStatus) => {
+    const previous = prevSlideStatusRef.current[id]
+    prevSlideStatusRef.current[id] = status
+
+    setSlideStatuses((prev) => ({ ...prev, [id]: status }))
+
+    const message = getDetectRepairLogMessage(id, status, previous)
+    if (message) {
+      setDetectRepairLogs((prev) => [...prev, message])
+    }
+  }, [])
 
   const getSlideStatus = useCallback(
     (slideId: number): SlideProcessStatus => {
-      if (phase === 'detecting' && DETECT_PAGE_ORDER.includes(slideId)) {
-        return 'detecting'
-      }
-      if (phase === 'repairing' && REPAIR_PAGE_ORDER.includes(slideId)) {
-        return 'repairing'
-      }
-      return 'done'
+      return slideStatuses[slideId] ?? 'done'
     },
-    [phase],
+    [slideStatuses],
   )
 
-  const startRepairSequence = useCallback(() => {
-    setPhase('detecting')
-    setRepairDetail('正在进行爆版检测、对齐/留白检测…')
+  const isSlideRevealed = useCallback(
+    (slideId: number) => revealedSlides[slideId] === true,
+    [revealedSlides],
+  )
+
+  const finishWorkflow = useCallback(() => {
+    setSlides((prev) => prev.map((slide) => ({ ...slide, needsRepair: false })))
+    setPhase('completed')
     appendMessage({
-      id: `detect-${Date.now()}`,
+      id: `done-${Date.now()}`,
       role: 'ai',
-      content: '初稿已生成，正在执行检测修复…',
-      type: 'progress',
+      content:
+        '检测修复已完成！PPT 已更新至最终版本，共修复 6 处排版问题（爆版 3 处、对齐/留白 3 处）。',
+      type: 'success',
     })
+  }, [appendMessage, initialSlides])
 
-    addTimer(() => {
-      setPhase('repairing')
-      setRepairDetail('正在修复排版问题…')
+  const markSlideComplete = useCallback(
+    (slideId: number) => {
+      if (completedRef.current.has(slideId)) return
+      completedRef.current.add(slideId)
 
-      addTimer(() => {
-        setSlides(
-          initialSlides.map((slide) => ({ ...slide, needsRepair: false })),
-        )
-        setPhase('completed')
-        setRepairDetail(undefined)
-        appendMessage({
-          id: `done-${Date.now()}`,
-          role: 'ai',
-          content:
-            '检测修复已完成！PPT 已更新至最终版本，共修复 6 处排版问题（爆版 3 处、对齐/留白 3 处）。',
-          type: 'success',
-        })
-      }, PHASE_DURATION)
-    }, PHASE_DURATION)
-  }, [addTimer, appendMessage, initialSlides])
+      if (completedRef.current.size === plansRef.current.length) {
+        finishWorkflow()
+      }
+    },
+    [finishWorkflow],
+  )
 
   const startGenerate = useCallback(() => {
     if (phase !== 'idle' && phase !== 'completed') return
 
     clearTimers()
-    setRepairDetail(undefined)
-    setSlides([])
-    setShowSlides(false)
+    completedRef.current = new Set()
+    prevSlideStatusRef.current = {}
+
+    const plans = buildSlidePlans(initialSlides.map((slide) => slide.id))
+    plansRef.current = plans
+
+    setSlides(initialSlides)
+    setRevealedSlides({})
     setGeneratedCount(0)
-    setPhase('generating')
+    setDetectRepairLogs([createGenerateLogEntry()])
+    setSlideStatuses(createInitialStatuses(plans))
+    setPhase('processing')
 
     appendMessage({
       id: `gen-${Date.now()}`,
@@ -156,72 +165,69 @@ export function usePptWorkflow(initialSlides: SlideData[]) {
       type: 'text',
     })
 
-    appendMessage({
-      id: `gen-progress-${Date.now()}`,
-      role: 'ai',
-      content: '正在根据方案生成 PPT 内容…',
-      type: 'progress',
+    plans.forEach((plan) => {
+      scheduleSlidePlan(
+        plan,
+        addTimer,
+        (status) => {
+          setSlideStatus(plan.id, status)
+        },
+        () => {
+          setGeneratedCount((count) => count + 1)
+          setRevealedSlides((prev) => ({ ...prev, [plan.id]: true }))
+        },
+        () => markSlideComplete(plan.id),
+      )
     })
-
-    for (let i = 1; i <= TOTAL_PAGES; i++) {
-      addTimer(() => setGeneratedCount(i), PAGE_GENERATE_INTERVAL * i)
-    }
-
-    addTimer(() => {
-      setSlides(initialSlides)
-      setShowSlides(true)
-      setPhase('draft_ready')
-      appendMessage({
-        id: `draft-${Date.now()}`,
-        role: 'ai',
-        content:
-          'PPT 初稿已生成！您现在可以预览全部 20 页内容，检测修复将在后台继续进行。',
-        type: 'text',
-      })
-      addTimer(startRepairSequence, 800)
-    }, PAGE_GENERATE_INTERVAL * TOTAL_PAGES + 500)
   }, [
     phase,
     clearTimers,
     appendMessage,
     addTimer,
+    setSlideStatus,
+    markSlideComplete,
     initialSlides,
-    startRepairSequence,
   ])
 
   const stopGenerate = useCallback(() => {
     clearTimers()
+    completedRef.current = new Set()
+    prevSlideStatusRef.current = {}
+    plansRef.current = []
     setPhase('idle')
     setGeneratedCount(0)
-    setShowSlides(false)
     setSlides([])
+    setRevealedSlides({})
+    setSlideStatuses({})
+    setDetectRepairLogs([])
   }, [clearTimers])
 
-  const steps = buildSteps(phase, repairDetail)
-  const previewStatus = previewStatusFromPhase(phase)
-  const isGenerating = phase === 'generating'
-  const isDetecting = phase === 'detecting'
-  const isRepairing = phase === 'repairing'
-  const isProcessing = isDetecting || isRepairing
+  const statusValues = Object.values(slideStatuses)
+  const isGenerating = statusValues.some((s) => s === 'generating')
+  const isDetecting = statusValues.some((s) => s === 'detecting')
+  const isRepairing = statusValues.some((s) => s === 'repairing')
+  const detectingCount = statusValues.filter((s) => s === 'detecting').length
+  const repairingCount = statusValues.filter((s) => s === 'repairing').length
+  const isDetectRepairActive = isDetecting || isRepairing
+  const steps = buildSteps(slideStatuses)
 
   return {
     phase,
     slides,
-    showSlides,
     messages,
     steps,
-    previewStatus,
-    repairDetail,
+    detectRepairLogs,
+    isDetectRepairActive,
     generatedCount,
-    totalPages: TOTAL_PAGES,
-    detectTotal: DETECT_PAGE_ORDER.length,
-    repairTotal: REPAIR_PAGE_ORDER.length,
+    totalPages,
+    detectTotal: detectingCount,
+    repairTotal: repairingCount,
     isGenerating,
     isDetecting,
     isRepairing,
-    isProcessing,
-    getOutlineSlideStatus,
+    isProcessing: phase === 'processing',
     getSlideStatus,
+    isSlideRevealed,
     startGenerate,
     stopGenerate,
     canGenerate: phase === 'idle' || phase === 'completed',

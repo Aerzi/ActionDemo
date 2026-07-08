@@ -1,21 +1,6 @@
 export type SlideProcessStatus = 'generating' | 'detecting' | 'repairing' | 'done'
 
-export type WorkflowPhase =
-  | 'idle'
-  | 'generating'
-  | 'draft_ready'
-  | 'detecting'
-  | 'repairing'
-  | 'completed'
-
-export type PreviewStatus =
-  | 'idle'
-  | 'generating'
-  | 'draft'
-  | 'detecting'
-  | 'repairing'
-  | 'completed'
-
+export type WorkflowPhase = 'idle' | 'processing' | 'completed'
 export type SlideTemplate =
   | 'title'
   | 'section'

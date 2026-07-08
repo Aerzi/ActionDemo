@@ -6,53 +6,14 @@ import {
   MoreHorizontal,
 } from 'lucide-react'
 import { AiSidePanel } from './AiSidePanel'
-import { GeneratingSlideCard } from './GeneratingSlideCard'
+import { GeneratingSlideContent } from './GeneratingSlideCard'
 import { OutlineStoryline } from './OutlineStoryline'
 import { ProcessProgressBar, SlideProcessCard } from './SlideProcessCard'
 import { PPT_TITLE, SLIDES } from './mockData'
 import { OUTLINE_PAGES } from './outlineData'
 import './ppt-preview.css'
-import type { PreviewStatus, SlideData } from './types'
+import type { SlideData } from './types'
 import { usePptWorkflow } from './usePptWorkflow'
-
-function StatusBanner({
-  status,
-  repairDetail,
-}: {
-  status: PreviewStatus
-  repairDetail?: string
-}) {
-  if (status === 'idle' || status === 'generating') return null
-
-  const config = {
-    draft: {
-      label: '初稿已生成，可预览全部页面',
-      className: 'ppt-status-banner--ready',
-    },
-    detecting: {
-      label: repairDetail ?? '爆版检测、对齐/留白检测',
-      className: 'ppt-status-banner--detecting',
-    },
-    repairing: {
-      label: repairDetail ?? '修复中',
-      className: 'ppt-status-banner--repairing',
-    },
-    completed: {
-      label: '修复完成，PPT 已更新至最终版本',
-      className: 'ppt-status-banner--ready',
-    },
-  } as const
-
-  const current = config[status as keyof typeof config]
-  if (!current) return null
-
-  return (
-    <div className={`ppt-status-banner ${current.className}`}>
-      <span className="ppt-status-banner__dot" />
-      <span>{current.label}</span>
-    </div>
-  )
-}
 
 function SlideInner({ slide }: { slide: SlideData }) {
   return (
@@ -99,6 +60,20 @@ function SlideInner({ slide }: { slide: SlideData }) {
   )
 }
 
+function SlidePendingContent({ slide }: { slide: SlideData }) {
+  const page = OUTLINE_PAGES.find((item) => item.id === slide.id)
+  if (page) return <GeneratingSlideContent page={page} />
+
+  return (
+    <div className="ppt-gen-inner ppt-gen-inner--title">
+      <div className="ppt-gen-inner__title">{slide.title}</div>
+      {slide.subtitle && (
+        <div className="ppt-gen-inner__subtitle">{slide.subtitle}</div>
+      )}
+    </div>
+  )
+}
+
 function TopNav() {
   return (
     <header className="ppt-topnav">
@@ -131,28 +106,24 @@ export function PptPreviewPage() {
   const {
     phase,
     slides,
-    showSlides,
     messages,
     steps,
-    previewStatus,
-    repairDetail,
+    detectRepairLogs,
+    isDetectRepairActive,
     generatedCount,
     totalPages,
-    detectTotal,
-    repairTotal,
     isGenerating,
-    isDetecting,
-    isRepairing,
-    getOutlineSlideStatus,
+    isProcessing,
     getSlideStatus,
+    isSlideRevealed,
     startGenerate,
     stopGenerate,
     canGenerate,
   } = usePptWorkflow(SLIDES)
 
-  const showStatus = previewStatus !== 'idle'
   const showWorkflow = phase !== 'idle'
-  const showFab = showSlides && phase === 'completed'
+  const showGrid = isProcessing || phase === 'completed'
+  const showFab = phase === 'completed'
 
   return (
     <div className="ppt-preview">
@@ -160,25 +131,7 @@ export function PptPreviewPage() {
 
       <div className="ppt-body">
         <main className="ppt-workspace">
-          {showStatus && (
-            <StatusBanner status={previewStatus} repairDetail={repairDetail} />
-          )}
-
-          {isGenerating && (
-            <div className="ppt-grid">
-              {OUTLINE_PAGES.map((page) => (
-                <GeneratingSlideCard
-                  key={page.id}
-                  page={page}
-                  status={getOutlineSlideStatus(page.id)}
-                />
-              ))}
-            </div>
-          )}
-
-          {!isGenerating && !showSlides && <OutlineStoryline />}
-
-          {showSlides && !isGenerating && (
+          {showGrid && (
             <div className="ppt-grid">
               {slides.map((slide) => (
                 <SlideProcessCard
@@ -186,34 +139,25 @@ export function PptPreviewPage() {
                   slideId={slide.id}
                   status={getSlideStatus(slide.id)}
                 >
-                  <SlideInner slide={slide} />
+                  {isSlideRevealed(slide.id) ? (
+                    <SlideInner slide={slide} />
+                  ) : (
+                    <SlidePendingContent slide={slide} />
+                  )}
                 </SlideProcessCard>
               ))}
             </div>
           )}
 
+          {phase === 'idle' && <OutlineStoryline />}
+
           {showFab && <button type="button" className="ppt-fab">去编辑</button>}
 
           {isGenerating && (
             <ProcessProgressBar
-              phase="generating"
               current={generatedCount}
               total={totalPages}
               onStop={stopGenerate}
-            />
-          )}
-          {isDetecting && (
-            <ProcessProgressBar
-              phase="detecting"
-              current={detectTotal}
-              total={detectTotal}
-            />
-          )}
-          {isRepairing && (
-            <ProcessProgressBar
-              phase="repairing"
-              current={repairTotal}
-              total={repairTotal}
             />
           )}
         </main>
@@ -221,6 +165,9 @@ export function PptPreviewPage() {
         <AiSidePanel
           messages={messages}
           steps={steps}
+          detectRepairLogs={detectRepairLogs}
+          isGenerating={isGenerating}
+          isDetectRepairActive={isDetectRepairActive}
           showWorkflow={showWorkflow}
           canGenerate={canGenerate}
           onGenerate={startGenerate}
